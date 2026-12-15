@@ -1,4 +1,3 @@
-version: "2"
 services:
   # blog后端api
   blog-api:
@@ -19,7 +18,7 @@ services:
     command: java -jar app.jar
   # blog 前端
   blog-element:
-    image: nginx
+    image: nginx:1.30.9
     container_name: blog-element
     networks:
       - blog-net
@@ -38,7 +37,7 @@ services:
       - ./nginx/log:/var/log/nginx
   # blog 管理端
   blog-element-admin:
-    image: nginx
+    image: nginx:1.30.9
     container_name: blog-element-admin
     networks:
       - blog-net
