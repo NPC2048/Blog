@@ -1,10 +1,15 @@
 package com.liangyuelong.blog.service;
 
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.liangyuelong.blog.entity.Permission;
 
+import java.util.List;
+
 /**
- * @author yuelong.liang
+ * 权限服务
  */
-public interface PermissionService extends IService<Permission> {
+public interface PermissionService {
+
+    List<Permission> list();
+
+    Permission save(Permission permission);
 }

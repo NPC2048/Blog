@@ -1,31 +1,40 @@
 package com.liangyuelong.blog.service.impl.thirdparty;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.liangyuelong.blog.dao.thirdparty.ThirdPartyFileMapper;
+import com.liangyuelong.blog.dao.ThirdPartyFileRepository;
 import com.liangyuelong.blog.entity.ThirdPartyFile;
 import com.liangyuelong.blog.service.thidparty.ThirdPartyFileService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 第三封文件 Service 实现
- *
- * @author yuelong.liang
+ * 第三方文件服务实现
  */
-@Service("thirdPartyFileService")
-public class ThirdPartyFileServiceImpl extends ServiceImpl<ThirdPartyFileMapper, ThirdPartyFile> implements ThirdPartyFileService {
+@Service
+public class ThirdPartyFileServiceImpl implements ThirdPartyFileService {
 
-    @Override
-    public boolean save(ThirdPartyFile entity) {
-        if (exists(entity.getName())) {
-            return false;
-        }
-        return super.save(entity);
+    private final ThirdPartyFileRepository thirdPartyFileRepository;
+
+    public ThirdPartyFileServiceImpl(ThirdPartyFileRepository thirdPartyFileRepository) {
+        this.thirdPartyFileRepository = thirdPartyFileRepository;
     }
 
+    @Override
+    @Transactional
+    public boolean save(ThirdPartyFile file) {
+        if (exists(file.getName())) {
+            return false;
+        }
+        thirdPartyFileRepository.save(file);
+        return true;
+    }
 
     @Override
     public boolean exists(String name) {
-        return this.count(new QueryWrapper<ThirdPartyFile>().eq("name", name)) > 0;
+        return thirdPartyFileRepository.existsByName(name);
+    }
+
+    @Override
+    public ThirdPartyFile getByMd5(String md5) {
+        return thirdPartyFileRepository.findFirstByMd5(md5).orElse(null);
     }
 }

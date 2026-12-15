@@ -4,16 +4,19 @@ import com.qiniu.common.Zone;
 import com.qiniu.util.Auth;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
  * 七牛云配置
+ * 未配置 qiniu.access-key 时不注册
  *
  * @author yuelong.liang
  */
 @Configuration
+@ConditionalOnExpression("'${qiniu.access-key:}'.length() > 0")
 @ConfigurationProperties(prefix = "qiniu")
 @Data
 @Slf4j

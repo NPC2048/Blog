@@ -1,15 +1,15 @@
 package com.liangyuelong.blog.utils;
 
 import com.liangyuelong.blog.common.enums.MailTemplateEnum;
+import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.mail.MailProperties;
+import org.springframework.boot.mail.autoconfigure.MailProperties;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 
-import javax.mail.internet.MimeMessage;
 import java.text.MessageFormat;
 
 /**
@@ -53,6 +53,10 @@ public class EmailUtils {
      * @return 是否发送成功
      */
     public static boolean sendHtml(String receiver, String subject, String html) {
+        if (sender == null) {
+            log.warn("JavaMailSender 未配置，跳过邮件发送");
+            return false;
+        }
         log.info("===== send email begin =====");
         MimeMessage message = sender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message);
@@ -79,6 +83,10 @@ public class EmailUtils {
      * @return 是否发送成功
      */
     public static boolean sendSimple(String receiver, String subject, String content) {
+        if (sender == null) {
+            log.warn("JavaMailSender 未配置，跳过邮件发送");
+            return false;
+        }
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(properties.getUsername());
         message.setTo(receiver);

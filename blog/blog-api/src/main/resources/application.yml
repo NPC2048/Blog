@@ -1,4 +1,3 @@
-
 spring:
   application:
     name: blog-api
@@ -6,31 +5,32 @@ spring:
     # bean 重新定义
     allow-bean-definition-overriding: true
   jackson:
-    # json 字段中为空的不返回前端，不知什么原因无效
+    # json 字段中为空的不返回前端
     default-property-inclusion: non_null
     property-naming-strategy: SNAKE_CASE
     date-format: yyyy-MM-dd HH:mm:ss
   profiles:
     active: dev
-  security:
-    user:
-      name: admin
-      password: Admin@#$123
-# 发送邮箱配置
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  # 发送邮箱配置（通过环境变量注入，默认不启用）
   mail:
-    host: smtp.163.com
-    username: npc2048@163.com
-    password: 7654123geg
+    host: ${MAIL_HOST:smtp.163.com}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
     default-encoding: UTF-8
-mybatis-plus:
-  global-config:
-    db-config:
-      id-type: id_worker
-  configuration:
-    map-underscore-to-camel-case: true
-    # 实体类驼峰转下划线
-    use-actual-param-name: true
-    cache-enabled: false
 # cors 跨域通用配置
 cors:
   methods:
@@ -39,12 +39,17 @@ cors:
     - OPTIONS
   headers:
     - "*"
-# 七牛云配置
+# 七牛云配置（通过环境变量注入，access-key 为空时不注册七牛相关 Bean）
 qiniu:
-  access-key: MiQ2n4QaOO2CSzCPO7-p6FITpOwH92sAM8MpM77p
-  secret-key: I9J7QQbfaRjPh593Dyhqy7ottiP-JhwHyUaQiSas
-  bucket: npc2048-file-server
-  access-domain: http://q6cmjst9i.bkt.clouddn.com
+  access-key: ${QINIU_ACCESS_KEY:}
+  secret-key: ${QINIU_SECRET_KEY:}
+  bucket: ${QINIU_BUCKET:}
+  access-domain: ${QINIU_ACCESS_DOMAIN:}
+# JWT 配置
+blog:
+  jwt:
+    secret: ${BLOG_JWT_SECRET:blog-api-local-dev-jwt-secret-key-change-me-2026}
+    expire-minutes: ${BLOG_JWT_EXPIRE_MINUTES:30}
 # 日志配置
 logging:
   file:

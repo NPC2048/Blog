@@ -1,0 +1,16 @@
+server:
+  port: ${SERVER_PORT:8091}
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/blog}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USERNAME:blog}
+    password: ${DB_PASSWORD:}
+  h2:
+    console:
+      enabled: false
+# 跨域地址配置, 对应请求端 http 请求的 header 中的 origin
+cors:
+  origins:
+    - ${FRONTEND_ORIGIN:http://liangyuelong.com}
+debug: false

@@ -11,16 +11,15 @@ import lombok.Setter;
 public enum StateEnum {
 
     // 启用
-    ENABLE((byte) 1),
+    ENABLE((short) 1),
     // 禁用
-    DISABLE((byte) 0);
+    DISABLE((short) 0);
 
     @Getter
     @Setter
-    private byte code;
+    private short code;
 
-    StateEnum(byte code) {
+    StateEnum(short code) {
         this.code = code;
     }
-
 }

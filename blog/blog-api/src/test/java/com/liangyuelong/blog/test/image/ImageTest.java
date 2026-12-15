@@ -26,7 +26,7 @@ public class ImageTest {
         BufferedImage verifyImage = new BufferedImage(200, 68, BufferedImage.TYPE_4BYTE_ABGR);
         String verifyCode = VerifyCodeUtils.drawRandomText(200, 68, verifyImage);
         System.out.println(verifyCode);
-        ImageIO.write(verifyImage, "png", new File("D:/test.png"));
+        ImageIO.write(verifyImage, "png", new File(System.getProperty("java.io.tmpdir"), "test.png"));
 
     }
 

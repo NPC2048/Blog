@@ -1,18 +1,15 @@
 package com.liangyuelong.blog.controller;
 
 import com.liangyuelong.blog.common.Result;
-import com.liangyuelong.blog.service.BlogService;
+import com.liangyuelong.blog.entity.BlogUser;
 import com.liangyuelong.blog.service.UserService;
-import com.liangyuelong.blog.utils.JsonUtils;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import reactor.core.publisher.Mono;
 
-import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @author yuelong.liang
@@ -20,28 +17,28 @@ import javax.annotation.Resource;
 @RestController
 public class MainController {
 
-    @Resource
-    private AuthenticationManager authenticationManager;
+    private final UserService userService;
 
-    @Resource
-    private PasswordEncoder passwordEncoder;
-
-    @Resource
-    private UserService userService;
-
-    @Resource
-    private UserDetailsService userDetailsService;
-
-    @Resource
-    private BlogService blogService;
-
-    @Resource
-    private RedisTemplate<String, Object> redisTemplate;
-
-    @RequestMapping("/users")
-    public Mono<Result> users() {
-        System.out.println(JsonUtils.toJson(Result.success(userService.list())));
-        return Mono.just(Result.success(userService.list()));
+    public MainController(UserService userService) {
+        this.userService = userService;
     }
 
+    /**
+     * 用户列表（需要 ADMIN 角色，返回字段中不包含密码）
+     */
+    @RequestMapping("/users")
+    public Result users() {
+        List<Map<String, Object>> users = new ArrayList<>();
+        for (BlogUser user : userService.list()) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", user.getId());
+            item.put("username", user.getUsername());
+            item.put("email", user.getEmail());
+            item.put("state", user.getState());
+            item.put("createTime", user.getCreateTime());
+            item.put("updateTime", user.getUpdateTime());
+            users.add(item);
+        }
+        return Result.success(users);
+    }
 }

@@ -1,6 +1,5 @@
 package com.liangyuelong.blog.thirdparty.qiniu;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.liangyuelong.blog.common.Result;
 import com.liangyuelong.blog.common.constant.DateFormatConstants;
 import com.liangyuelong.blog.entity.ThirdPartyFile;
@@ -15,34 +14,40 @@ import com.qiniu.util.Auth;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 import org.springframework.util.DigestUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
 import java.io.IOException;
 import java.util.Date;
 
 /**
  * 七牛文件上传工具类
+ * 未配置七牛云（qiniu.access-key 为空）时不注册
  *
  * @author yuelong.liang
  */
 @Component
 @Slf4j
+@ConditionalOnExpression("'${qiniu.access-key:}'.length() > 0")
 public class QiniuFileTools implements OSSFile {
 
-    @Resource
-    private ThirdPartyFileService thirdPartyFileService;
+    private final ThirdPartyFileService thirdPartyFileService;
 
-    @Resource
-    private Auth auth;
+    private final Auth auth;
 
-    @Resource
-    private Configuration qiniuConfiguration;
+    private final Configuration qiniuConfiguration;
 
-    @Resource
-    private QiniuConfig qiniuConfig;
+    private final QiniuConfig qiniuConfig;
+
+    public QiniuFileTools(ThirdPartyFileService thirdPartyFileService, Auth auth,
+                          Configuration qiniuConfiguration, QiniuConfig qiniuConfig) {
+        this.thirdPartyFileService = thirdPartyFileService;
+        this.auth = auth;
+        this.qiniuConfiguration = qiniuConfiguration;
+        this.qiniuConfig = qiniuConfig;
+    }
 
     @Override
     public Result upload(MultipartFile file) throws IOException {
@@ -53,8 +58,8 @@ public class QiniuFileTools implements OSSFile {
      * 文件上传到七牛云后，保存文件信息到数据库
      * 之后返回文件名
      * 1.对文件进行 md5 取值，文件名就为 md5 值
-     * 2.判断数据空中是否已有，如果已有，直接返回 md5 值
-     * 2.将 md5 值作为 key，上传至七牛云
+     * 2.判断数据库中是否已有，如果已有，直接返回已有文件名
+     * 3.将 md5 值作为 key，上传至七牛云
      *
      * @param data        字节数组
      * @param originName  原文件名
@@ -69,7 +74,7 @@ public class QiniuFileTools implements OSSFile {
 
         try {
             String md5 = DigestUtils.md5DigestAsHex(data);
-            ThirdPartyFile file = this.thirdPartyFileService.getOne(new QueryWrapper<ThirdPartyFile>().eq("md5", md5));
+            ThirdPartyFile file = this.thirdPartyFileService.getByMd5(md5);
             // 如果已存在，直接返回
             if (file != null) {
                 return Result.success((Object) file.getName());

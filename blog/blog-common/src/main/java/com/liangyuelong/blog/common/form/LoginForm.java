@@ -1,8 +1,7 @@
 package com.liangyuelong.blog.common.form;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
-
-import javax.validation.constraints.NotBlank;
 
 /**
  * 登录提交表单
@@ -28,5 +27,4 @@ public class LoginForm {
      * 验证码
      */
     private String verifyCode;
-
 }

@@ -1,10 +1,10 @@
 package com.liangyuelong.blog.entity;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.annotation.Version;
-import com.liangyuelong.blog.entity.base.BaseEntity;
+import com.liangyuelong.blog.entity.base.BaseVersionEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -13,40 +13,39 @@ import java.util.Set;
 /**
  * @author yuelong.liang
  */
-@EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("blog_user")
-public class BlogUser extends BaseEntity {
+@EqualsAndHashCode(callSuper = true)
+@Entity
+@Table(name = "blog_user")
+public class BlogUser extends BaseVersionEntity {
 
     /**
      * 用户名
      */
+    @Column(nullable = false, unique = true, length = 64)
     private String username;
 
     /**
      * 密码
      */
+    @Column(nullable = false, length = 255)
     private String password;
 
     /**
      * 邮箱
      */
+    @Column(nullable = false, unique = true, length = 128)
     private String email;
-
-    @Version
-    @TableField(fill = FieldFill.INSERT, update = "%s+1")
-    private int version;
 
     /**
      * token
      */
-    @TableField(exist = false)
+    @Transient
     private String token;
 
     /**
      * 用户所拥有的角色
      */
-    @TableField(exist = false)
+    @Transient
     private Set<Role> roles;
-
 }

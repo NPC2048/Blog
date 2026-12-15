@@ -1,16 +1,10 @@
 package com.liangyuelong.blog.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.liangyuelong.blog.common.Result;
 import com.liangyuelong.blog.common.form.BlogPageForm;
-import com.liangyuelong.blog.entity.Blog;
 import com.liangyuelong.blog.service.BlogService;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import javax.annotation.Resource;
 
 /**
  * 博客 controller
@@ -21,8 +15,11 @@ import javax.annotation.Resource;
 @RequestMapping("/blog")
 public class BlogController {
 
-    @Resource
-    private BlogService blogService;
+    private final BlogService blogService;
+
+    public BlogController(BlogService blogService) {
+        this.blogService = blogService;
+    }
 
     /**
      * 分页查询博客
@@ -32,20 +29,11 @@ public class BlogController {
      */
     @RequestMapping("/list")
     public Result list(BlogPageForm form) {
-        QueryWrapper<Blog> wrapper = Wrappers.emptyWrapper();
-        return Result.success(blogService.page(form, wrapper));
+        return Result.success(blogService.page(form));
     }
 
     @RequestMapping("/search")
     public Result search(BlogPageForm form) {
-        QueryWrapper<Blog> wrapper = new QueryWrapper<>();
-        if (StringUtils.isNotBlank(form.getTitle())) {
-            wrapper.like("title", form.getTitle());
-        }
-        if (StringUtils.isNotBlank(form.getContent())) {
-            wrapper.like("content", form.getContent());
-        }
-        return Result.success(blogService.page(form, wrapper));
+        return Result.success(blogService.page(form));
     }
-
 }

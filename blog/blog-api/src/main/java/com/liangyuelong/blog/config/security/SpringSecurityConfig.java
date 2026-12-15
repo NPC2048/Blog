@@ -8,113 +8,77 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
-
-import javax.annotation.Resource;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 /**
- * Spring Security 配置
+ * Spring Security 配置（Spring Security 7 / Spring Boot 4）
  *
  * @author yuelong.liang
  */
 @Configuration
 @EnableWebSecurity
-@EnableGlobalMethodSecurity(securedEnabled = true)
+@EnableMethodSecurity(securedEnabled = true)
 @Slf4j
-public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
+public class SpringSecurityConfig {
 
-    @Resource
-    private BlogAuthenticationTokenFilter blogAuthenticationTokenFilter;
+    private final BlogAuthenticationTokenFilter blogAuthenticationTokenFilter;
 
-    /**
-     * 未登录
-     */
-    @Resource
-    private AuthenticationEntryPoint authenticationEntryPoint;
+    private final CorsConfigurationSource corsConfigurationSource;
 
-    /**
-     * 无权限访问
-     */
-    @Resource
-    private AccessDeniedHandler accessDeniedHandler;
-
-    @Resource
-    private LogoutSuccessHandler logoutSuccessHandler;
-
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
-        // 禁用 csrf
-        http.csrf().disable()
-                // 启用跨域访问
-                .cors().and()
-                // 认证失败处理
-                .httpBasic().authenticationEntryPoint(authenticationEntryPoint).and().authorizeRequests()
-                .antMatchers("/user/**").hasAnyRole("ROLE_USER", "USER")
-                .antMatchers("/manage/**").hasAnyRole("ROLE_MANAGER", "MANAGER")
-                .antMatchers(HttpMethod.OPTIONS, "/**").anonymous()
-                // 其余的 url 都不需要授权访问
-                .anyRequest().permitAll()
-                .and()
-                .logout()
-                .permitAll();
-        // 无权限访问处理
-        http.exceptionHandling().accessDeniedHandler(accessDeniedHandler);
-        // 禁用 session
-        http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).disable();
-        http.addFilterAt(blogAuthenticationTokenFilter, UsernamePasswordAuthenticationFilter.class);
+    public SpringSecurityConfig(BlogAuthenticationTokenFilter blogAuthenticationTokenFilter,
+                                CorsConfigurationSource corsConfigurationSource) {
+        this.blogAuthenticationTokenFilter = blogAuthenticationTokenFilter;
+        this.corsConfigurationSource = corsConfigurationSource;
     }
 
     @Bean
-    @Override
-    public AuthenticationManager authenticationManagerBean() throws Exception {
-        return super.authenticationManagerBean();
-    }
-
-    /**
-     * 未登录
-     * 返回 401
-     *
-     * @return AuthenticationEntryPoint
-     */
-    @Bean
-    public AuthenticationEntryPoint authenticationEntryPoint() {
-        return (request, response, e) -> {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        AuthenticationEntryPoint authenticationEntryPoint = (request, response, e) -> {
             if (e instanceof BadCredentialsException || e instanceof UsernameNotFoundException) {
                 response.setStatus(BlogHttpStatusConstant.ERROR_USERNAME_PASSWORD);
             } else {
                 response.setStatus(HttpStatus.UNAUTHORIZED.value());
             }
         };
-    }
-
-    /**
-     * 无权限访问
-     * 返回 403
-     *
-     * @return AccessDeniedHandler
-     */
-    @Bean
-    public AccessDeniedHandler accessDeniedHandler() {
-        return (request, response, e) -> {
+        AccessDeniedHandler accessDeniedHandler = (request, response, e) -> {
             response.setStatus(HttpStatus.FORBIDDEN.value());
         };
+        http.csrf(AbstractHttpConfigurer::disable)
+                // 启用跨域访问
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
+                // 认证失败处理
+                .httpBasic(hb -> hb.authenticationEntryPoint(authenticationEntryPoint))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/user/**").hasAnyRole("USER")
+                        .requestMatchers("/manage/**").hasAnyRole("MANAGER")
+                        .requestMatchers("/users").hasAnyRole("ADMIN")
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        // 其余的 url 都不需要授权访问
+                        .anyRequest().permitAll())
+                .logout(logout -> logout.permitAll()
+                        .logoutSuccessHandler((request, response, authentication) ->
+                                log.info("退出登录: {}", authentication)))
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterAt(blogAuthenticationTokenFilter, UsernamePasswordAuthenticationFilter.class);
+        return http.build();
     }
 
     @Bean
-    public LogoutSuccessHandler logoutSuccessHandler() {
-        return ((request, response, authentication) -> {
-            System.out.println(authentication);
-            System.out.println("退出登录");
-        });
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+        return configuration.getAuthenticationManager();
     }
-
 }

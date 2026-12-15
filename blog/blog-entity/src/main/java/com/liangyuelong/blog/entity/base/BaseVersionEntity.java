@@ -1,8 +1,8 @@
 package com.liangyuelong.blog.entity.base;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.Version;
+import jakarta.persistence.Column;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.Version;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -11,12 +11,12 @@ import lombok.EqualsAndHashCode;
  *
  * @author yuelong.liang
  */
-@EqualsAndHashCode(callSuper = true)
 @Data
+@EqualsAndHashCode(callSuper = true)
+@MappedSuperclass
 public class BaseVersionEntity extends BaseEntity {
 
     @Version
-    @TableField(fill = FieldFill.INSERT, update = "%s+1")
-    private int version;
-
+    @Column(nullable = false)
+    protected int version;
 }

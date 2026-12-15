@@ -1,18 +1,15 @@
 package com.liangyuelong.blog.common.form;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.liangyuelong.blog.entity.Blog;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 /**
  * 博客分页查询表单
+ * 字段名与前端分页参数保持兼容（current / size）
  *
  * @author yuelong.liang
  */
-@EqualsAndHashCode(callSuper = true)
 @Data
-public class BlogPageForm extends Page<Blog> {
+public class BlogPageForm {
 
     /**
      * 标题
@@ -24,4 +21,13 @@ public class BlogPageForm extends Page<Blog> {
      */
     private String content;
 
+    /**
+     * 当前页，从 1 开始
+     */
+    private long current = 1;
+
+    /**
+     * 每页条数
+     */
+    private long size = 10;
 }

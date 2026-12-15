@@ -3,7 +3,6 @@ target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**
 !**/src/test/**
-*-prod.yml
 
 ### STS ###
 .apt_generated
@@ -31,3 +30,8 @@ build/
 ### VS Code ###
 .vscode/
 /blog-api/spring.log
+/blog-api/data/
+/blog-api/spring.log
+
+# H2 本地数据
+/data/

@@ -8,12 +8,11 @@ import com.liangyuelong.blog.common.NoLogException;
 import com.liangyuelong.blog.utils.GoogleAuthenticator;
 import com.liangyuelong.blog.utils.MatrixToImageWriter;
 import com.liangyuelong.blog.utils.UrlEncoder;
-import org.springframework.http.MediaType;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpSession;
 import java.awt.image.BufferedImage;
 
 @RestController

@@ -1,21 +1,18 @@
 package com.liangyuelong.blog.service.thidparty;
 
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.liangyuelong.blog.entity.ThirdPartyFile;
 
 /**
- * 第三方文件服务 Service
- *
- * @author yuelong.liang
+ * 第三方文件服务
  */
-public interface ThirdPartyFileService extends IService<ThirdPartyFile> {
+public interface ThirdPartyFileService {
 
     /**
-     * 根据 name 判断是否已存在该文件信息
-     *
-     * @param name name
-     * @return 是否存在
+     * 保存文件记录，文件名已存在时不重复保存
      */
+    boolean save(ThirdPartyFile file);
+
     boolean exists(String name);
 
+    ThirdPartyFile getByMd5(String md5);
 }
