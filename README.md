@@ -1,4 +1,16 @@
 # Blog
-## blog-api 后端 api
-## blog-element 前端
-## blog-element-admin 管理端
+
+个人博客单仓，包含后端、前台、管理端与统一部署配置：
+
+- `blog/` — 后端 API（原 `blog-api` 仓库，Spring Boot 多模块 Maven 项目）
+- `blog-element/` — 博客前台（Vue 2 + Element UI + Vue CLI）
+- `blog-element-admin/` — 管理端（Vue 2 + Element UI + Vue CLI）
+- `nginx/`、`docker-compose.yml`、`blog.sh` — 统一部署配置
+
+## 部署
+
+1. 后端打成 jar 放到仓库根目录的 `blog-api.jar`
+2. 前台、管理端分别构建，产物位于各自的 `dist/` 目录
+3. 执行 `./blog.sh`，或 `docker-compose up -d`
+
+前台监听 80，管理端监听 8080，后端监听 8091。
